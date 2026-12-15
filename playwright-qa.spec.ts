@@ -41,26 +41,20 @@ test.describe("ETEST student onboarding QA", () => {
     await page.setViewportSize({ width: 390, height: 844 });
 
     await page.goto("/qa-smoke", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { name: "Student" })).toBeHidden();
     await expect(
       page.getByRole("heading", { name: "ETEST Compass Guide" })
-    ).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Student" })).toBeVisible();
+    ).toBeInViewport();
+    await expect(page.getByRole("textbox")).toBeInViewport({ ratio: 1 });
     await expect(
       page.getByRole("button", { name: "EN", exact: true })
-    ).toBeVisible();
+    ).toBeInViewport();
 
     const mobileFit = await page.evaluate(() => ({
       innerWidth: window.innerWidth,
-      innerHeight: window.innerHeight,
       scrollWidth: document.documentElement.scrollWidth,
-      headerBottom:
-        document.querySelector("header")?.getBoundingClientRect().bottom ?? 0,
-      headingBottom:
-        document.querySelector("h2")?.getBoundingClientRect().bottom ?? 0,
     }));
-    expect(mobileFit.scrollWidth).toBeLessThanOrEqual(640);
-    expect(mobileFit.headerBottom).toBeLessThan(mobileFit.innerHeight);
-    expect(mobileFit.headingBottom).toBeLessThan(mobileFit.innerHeight);
+    expect(mobileFit.scrollWidth).toBeLessThanOrEqual(mobileFit.innerWidth);
 
     await page.screenshot({
       path: ".codex-artifacts/playwright/mobile-qa-smoke.png",
