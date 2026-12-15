@@ -302,8 +302,6 @@ export function StudentOnboardingExperience({
       replaceDocument(nextDocument);
       setDirty(false);
       setSaveError(null);
-
-      return result.intakeState;
     } catch (error) {
       const messageText =
         error instanceof Error
@@ -344,7 +342,7 @@ export function StudentOnboardingExperience({
                 <ChatAssistant
                   locale={locale}
                   userName={viewerName}
-                  initialState={intakeState}
+                  sessionState={intakeState}
                   onSubmitTurn={handleChatTurn}
                   onProgressChange={(current, total) => {
                     setProgressCurrent(current);
@@ -379,7 +377,7 @@ export function StudentOnboardingExperience({
               <ChatAssistant
                 locale={locale}
                 userName={viewerName}
-                initialState={intakeState}
+                sessionState={intakeState}
                 onSubmitTurn={handleChatTurn}
                 onProgressChange={(current, total) => {
                   setProgressCurrent(current);
