@@ -27,8 +27,8 @@ export interface ChatAssistantState {
 interface ChatAssistantProps {
   locale: Locale;
   userName: string;
-  initialState?: ChatAssistantState | null;
-  onSubmitTurn: (message: string | null) => Promise<ChatAssistantState>;
+  sessionState: ChatAssistantState | null;
+  onSubmitTurn: (message: string | null) => Promise<void>;
   onProgressChange: (current: number, total: number) => void;
   onFinished: () => void;
 }
@@ -44,32 +44,19 @@ function getProgress(state: ChatAssistantState | null | undefined) {
 export function ChatAssistant({
   locale,
   userName,
-  initialState = null,
+  sessionState,
   onSubmitTurn,
   onProgressChange,
   onFinished,
 }: ChatAssistantProps) {
   const text = copy[locale];
-  const [sessionState, setSessionState] = useState<ChatAssistantState | null>(
-    initialState
-  );
   const [inputValue, setInputValue] = useState("");
-  const [isTyping, setIsTyping] = useState(!initialState?.messages.length);
+  const [isTyping, setIsTyping] = useState(!sessionState?.messages.length);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
-  const startedRef = useRef(initialState?.messages.length ? true : false);
-  const completedRef = useRef(initialState?.conversationDone ?? false);
+  const startedRef = useRef(Boolean(sessionState?.messages.length));
+  const completedRef = useRef(sessionState?.conversationDone ?? false);
   const submittingRef = useRef(false);
-
-  useEffect(() => {
-    setSessionState(initialState);
-    if (initialState?.messages.length) {
-      startedRef.current = true;
-    }
-    if (initialState?.conversationDone) {
-      completedRef.current = true;
-    }
-  }, [initialState]);
 
   useEffect(() => {
     const progress = getProgress(sessionState);
@@ -93,12 +80,7 @@ export function ChatAssistant({
     }
 
     startedRef.current = true;
-    setIsTyping(true);
     void onSubmitTurn(null)
-      .then((nextState) => {
-        setSessionState(nextState);
-        setErrorMessage(null);
-      })
       .catch((error: unknown) => {
         setErrorMessage(
           error instanceof Error
@@ -128,8 +110,7 @@ export function ChatAssistant({
     setInputValue("");
 
     try {
-      const nextState = await onSubmitTurn(trimmedMessage);
-      setSessionState(nextState);
+      await onSubmitTurn(trimmedMessage);
     } catch (error: unknown) {
       setErrorMessage(
         error instanceof Error ? error.message : "Unable to send that message."
